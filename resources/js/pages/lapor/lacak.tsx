@@ -7,7 +7,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { KATEGORI } from '@/lib/constants';
+import { JENIS_LAMPU, KATEGORI } from '@/lib/constants';
 import type { ComplaintDetail } from '@/types';
 
 interface Props {
@@ -66,6 +66,14 @@ export default function Lacak({ ticket, complaint }: Props) {
                             <ComplaintStatusBadge status={complaint.status} />
                         </CardHeader>
                         <CardContent className="space-y-6">
+                            <p className="text-sm">
+                                Jenis lampu:{' '}
+                                <span className="font-medium">
+                                    {JENIS_LAMPU[complaint.lamp_type ?? ''] ??
+                                        complaint.lamp_type ??
+                                        'Belum diisi'}
+                                </span>
+                            </p>
                             <p className="text-sm text-muted-foreground">{complaint.address}</p>
                             <ComplaintTimeline logs={complaint.logs} />
                         </CardContent>

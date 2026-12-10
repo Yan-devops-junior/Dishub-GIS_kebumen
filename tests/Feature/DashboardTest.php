@@ -22,6 +22,15 @@ class DashboardTest extends TestCase
         $this->actingAs($user);
 
         $response = $this->get(route('dashboard'));
-        $response->assertOk();
+        $response->assertRedirect(route('home'));
+    }
+
+    public function test_staff_are_redirected_to_the_complaint_dashboard()
+    {
+        $user = User::factory()->create(['role' => 'petugas']);
+        $this->actingAs($user);
+
+        $response = $this->get(route('dashboard'));
+        $response->assertRedirect(route('admin.dashboard'));
     }
 }

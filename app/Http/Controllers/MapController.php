@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Complaint;
+use App\Support\Geo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class MapController extends Controller
 {
@@ -25,27 +27,38 @@ class MapController extends Controller
     public function duplicates(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'lat'      => ['required', 'numeric'],
-            'lng'      => ['required', 'numeric'],
-            'category' => ['required', 'string'],
+            'lat'      => ['required', 'numeric', 'between:'.implode(',', config('lpju.batas_koordinat.latitude'))],
+            'lng'      => ['required', 'numeric', 'between:'.implode(',', config('lpju.batas_koordinat.longitude'))],
+            'category' => ['required', Rule::in(array_keys(config('lpju.kategori')))],
         ]);
+
+        $radius = (int) config('lpju.radius_duplikat_meter');
+        $bounds = Geo::boundingBox((float) $data['lat'], (float) $data['lng'], $radius);
 
         $items = Complaint::query()
             ->where('category', $data['category'])
             ->whereNotIn('status', ['selesai', 'ditolak'])
-            ->withinRadius(
-                (float) $data['lat'],
-                (float) $data['lng'],
-                (int) config('lpju.radius_duplikat_meter')
-            )
-            ->get();
+            ->whereBetween('latitude', $bounds['latitude'])
+            ->whereBetween('longitude', $bounds['longitude'])
+            ->get()
+            ->map(fn (Complaint $complaint) => [
+                'ticket_number' => $complaint->ticket_number,
+                'jarak' => Geo::distanceMeters(
+                    (float) $data['lat'],
+                    (float) $data['lng'],
+                    $complaint->latitude,
+                    $complaint->longitude,
+                ),
+            ])
+            ->filter(fn (array $complaint) => $complaint['jarak'] <= $radius)
+            ->values();
 
         return response()->json([
             'count' => $items->count(),
-            'items' => $items->map(fn ($c) => [
-                'ticket_number' => $c->ticket_number,
-                'jarak'         => round((float) $c->jarak),
-            ])->values(),
+            'items' => $items->map(fn (array $complaint) => [
+                'ticket_number' => $complaint['ticket_number'],
+                'jarak'         => round($complaint['jarak']),
+            ]),
         ]);
     }
 }

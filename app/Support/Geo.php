@@ -5,19 +5,35 @@ namespace App\Support;
 final class Geo
 {
     /**
-     * Rumus Haversine (meter) untuk kolom latitude & longitude pada tabel yang sedang di-query.
-     * Parameter binding: [lat, lng, lat]
+     * Return a bounding box that includes every point within the requested radius.
+     *
+     * @return array{latitude: array{float, float}, longitude: array{float, float}}
      */
-    public static function distanceSql(): string
+    public static function boundingBox(float $lat, float $lng, int $meters): array
     {
-        return '(6371000 * ACOS(LEAST(1,
-            COS(RADIANS(?)) * COS(RADIANS(latitude)) * COS(RADIANS(longitude) - RADIANS(?))
-            + SIN(RADIANS(?)) * SIN(RADIANS(latitude))
-        )))';
+        $latitudeDelta = $meters / 110_000;
+        $furthestLatitude = min(89.999999, abs($lat) + $latitudeDelta);
+        $longitudeDelta = min(
+            180,
+            $meters / (110_000 * cos(deg2rad($furthestLatitude))),
+        );
+
+        return [
+            'latitude' => [max(-90, $lat - $latitudeDelta), min(90, $lat + $latitudeDelta)],
+            'longitude' => [max(-180, $lng - $longitudeDelta), min(180, $lng + $longitudeDelta)],
+        ];
     }
 
-    public static function bindings(float $lat, float $lng): array
+    public static function distanceMeters(float $lat1, float $lng1, float $lat2, float $lng2): float
     {
-        return [$lat, $lng, $lat];
+        $lat1 = deg2rad($lat1);
+        $lat2 = deg2rad($lat2);
+        $deltaLat = $lat2 - $lat1;
+        $deltaLng = deg2rad($lng2 - $lng1);
+
+        $a = sin($deltaLat / 2) ** 2
+            + cos($lat1) * cos($lat2) * sin($deltaLng / 2) ** 2;
+
+        return 2 * 6_371_000 * asin(min(1, sqrt($a)));
     }
 }

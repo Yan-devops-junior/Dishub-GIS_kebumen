@@ -14,3 +14,8 @@ export const KATEGORI: Record<string, string> = {
     kabel_terbuka: 'Kabel Terbuka / Berbahaya',
     lainnya: 'Lainnya',
 };
+export const JENIS_LAMPU: Record<string, string> = {
+    lhe: 'Lampu LHE',
+    led: 'Lampu LED',
+    tenaga_surya: 'Tenaga Surya',
+};

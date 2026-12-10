@@ -1,5 +1,5 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid, Map } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import { ClipboardList, LayoutGrid, MapPinned, UsersRound } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -15,33 +15,43 @@ import {
 } from '@/components/ui/sidebar';
 import type { NavItem } from '@/types';
 
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: '/dashboard',
-        icon: LayoutGrid,
-    },
-    { 
-        title: 'Dashboard Petugas', 
-        href: '/admin', 
-        icon: Map 
-    },
-];
-
 const footerNavItems: NavItem[] = [
     {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
+        title: 'Buat Pengaduan',
+        href: '/',
+        icon: MapPinned,
     },
     {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
+        title: 'Lacak Pengaduan',
+        href: '/lacak',
+        icon: ClipboardList,
     },
 ];
 
 export function AppSidebar() {
+    const { auth } = usePage().props;
+    const isAdmin = auth.user?.role === 'admin';
+    const isPetugas = auth.user?.role === 'petugas';
+    const mainNavItems: NavItem[] =
+        isAdmin || isPetugas
+            ? [
+                  {
+                      title: isAdmin ? 'Dashboard Admin' : 'Dashboard Petugas',
+                      href: '/admin',
+                      icon: LayoutGrid,
+                  },
+                  ...(isAdmin
+                      ? [
+                            {
+                                title: 'Kelola Akun Petugas',
+                                href: '/admin/petugas',
+                                icon: UsersRound,
+                            },
+                        ]
+                      : []),
+              ]
+            : [{ title: 'Dashboard', href: '/dashboard', icon: LayoutGrid }];
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>

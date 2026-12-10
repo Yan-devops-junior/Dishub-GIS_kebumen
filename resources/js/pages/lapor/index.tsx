@@ -19,9 +19,10 @@ function FieldError({ message }: { message?: string }) {
 
 interface Props {
     kategori: Record<string, string>;
+    jenisLampu: Record<string, string>;
 }
 
-export default function LaporIndex({ kategori }: Props) {
+export default function LaporIndex({ kategori, jenisLampu }: Props) {
     const [markers, setMarkers] = useState<MapComplaint[]>([]);
     const [flyTo, setFlyTo] = useState<[number, number] | null>(null);
     const [duplicates, setDuplicates] = useState(0);
@@ -31,6 +32,7 @@ export default function LaporIndex({ kategori }: Props) {
         reporter_name: '',
         reporter_phone: '',
         category: '',
+        lamp_type: '',
         description: '',
         address: '',
         latitude: null as number | null,
@@ -117,7 +119,7 @@ export default function LaporIndex({ kategori }: Props) {
                                 <Link href="/lacak">Lacak Pengaduan</Link>
                             </Button>
                             <Button variant="outline" asChild>
-                                <Link href="/admin">Petugas</Link>
+                                <Link href="/admin">Login</Link>
                             </Button>
                         </nav>
                     </div>
@@ -149,7 +151,7 @@ export default function LaporIndex({ kategori }: Props) {
                         <Card className="shadow-lg">
                             <CardHeader>
                                 <CardTitle>Form Pengaduan</CardTitle>
-                                <CardDescription>Lengkapi data berikut. Identitas Anda aman.</CardDescription>
+                                <CardDescription>Lengkapi data berikut! Identitas Anda aman.</CardDescription>
                             </CardHeader>
 
                             <CardContent>
@@ -171,22 +173,39 @@ export default function LaporIndex({ kategori }: Props) {
                                         <FieldError message={errors.latitude ?? errors.longitude} />
                                     </div>
 
-                                    {/* Kategori */}
-                                    <div className="space-y-2">
-                                        <Label>Kategori Masalah</Label>
-                                        <Select value={data.category} onValueChange={(v) => setData('category', v)}>
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Pilih kategori" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {Object.entries(kategori).map(([key, label]) => (
-                                                    <SelectItem key={key} value={key}>
-                                                        {label}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                        <FieldError message={errors.category} />
+                                    <div className="grid gap-3 sm:grid-cols-2">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="category">Kategori Masalah</Label>
+                                            <Select value={data.category} onValueChange={(v) => setData('category', v)}>
+                                                <SelectTrigger id="category">
+                                                    <SelectValue placeholder="Pilih kategori" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {Object.entries(kategori).map(([key, label]) => (
+                                                        <SelectItem key={key} value={key}>
+                                                            {label}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                            <FieldError message={errors.category} />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="lamp_type">Jenis Lampu</Label>
+                                            <Select value={data.lamp_type} onValueChange={(v) => setData('lamp_type', v)}>
+                                                <SelectTrigger id="lamp_type">
+                                                    <SelectValue placeholder="Pilih jenis lampu" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {Object.entries(jenisLampu).map(([key, label]) => (
+                                                        <SelectItem key={key} value={key}>
+                                                            {label}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                            <FieldError message={errors.lamp_type} />
+                                        </div>
                                     </div>
 
                                     {duplicates > 0 && (

@@ -1,7 +1,12 @@
 export type * from './auth';
 export type * from './navigation';
 export type * from './ui';
-export type ComplaintStatus = 'diterima' | 'verifikasi' | 'dikerjakan' | 'selesai' | 'ditolak';
+export type ComplaintStatus =
+    | 'diterima'
+    | 'verifikasi'
+    | 'dikerjakan'
+    | 'selesai'
+    | 'ditolak';
 export interface MapComplaint {
     id: number;
     ticket_number: string;
@@ -20,6 +25,9 @@ export interface ComplaintLog {
     user?: { name: string } | null;
 }
 export interface ComplaintDetail extends MapComplaint {
+    lamp_type: string | null;
+    assigned_to?: number | null;
+    assigned_petugas?: { id: number; name: string } | null;
     reporter_name: string;
     reporter_phone?: string | null;
     description: string;
